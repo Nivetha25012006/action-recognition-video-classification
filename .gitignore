@@ -1,0 +1,37 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyEnv and Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Datasets (Prevent uploading massive video and image files)
+dataset/raw/
+dataset/processed/
+
+# Deep Learning Checkpoints & Outputs
+models/*.pth
+outputs/
+logs/
+.tensorboard-info/
+
+# Streamlit config/cache
+.streamlit/
+
+# OS specific files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
