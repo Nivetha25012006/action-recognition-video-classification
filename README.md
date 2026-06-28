@@ -1,156 +1,300 @@
-# 🎬 VeloVision — Human Action Recognition in Videos
+# 🎬 ActionLens AI — Human Action Recognition using Deep Learning
 
-A complete, production-ready Human Action Recognition system built with **PyTorch**, **OpenCV**, and **Streamlit**. Achieved **94.5% test accuracy** on 5 UCF50 action classes using Transfer Learning (ResNet18 + LSTM).
-
----
-
-## 📌 Problem Statement
-
-Automatically classify human actions in video clips without manual labeling. Given a raw video file, the system extracts temporal frame sequences, encodes them with a pre-trained CNN, processes them through an LSTM for motion understanding, and outputs a predicted action with confidence scores.
+A deep learning-based Human Action Recognition system that automatically classifies human actions from short video clips using **Transfer Learning (ResNet18)** and **LSTM**. The project includes an end-to-end pipeline for video preprocessing, feature extraction, model training, prediction, and an interactive **Streamlit** web application.
 
 ---
 
-## 🏗️ Architecture
+# 📌 Problem Statement
+
+Human action recognition from videos is an important computer vision task used in surveillance, healthcare, sports analytics, robotics, and intelligent video analysis.
+
+The objective of this project is to automatically recognize human activities from video clips without manual intervention by combining spatial feature extraction with temporal sequence learning.
+
+---
+
+# ✨ Key Features
+
+- Human Action Recognition from Videos
+- Transfer Learning using ResNet18
+- Temporal Sequence Learning using LSTM
+- Automatic Video Frame Extraction
+- Feature Caching for Faster Training
+- Interactive Streamlit Web Application
+- Command Line Video Prediction
+- Real-time Probability Visualization
+- Top-3 Prediction Results
+- Evaluation using Accuracy, Precision, Recall and F1-score
+
+---
+
+# 🛠 Technologies Used
+
+- Python
+- PyTorch
+- Torchvision
+- OpenCV
+- NumPy
+- Pillow (PIL)
+- Streamlit
+- TensorBoard
+- Matplotlib
+- Scikit-learn
+
+---
+
+# 🏗 System Architecture
 
 ```
-[Raw Video]
-    │
-    ▼  OpenCV — 16 equidistant frames sampled
-[Frame Sequence]
-    │
-    ▼  Pretrained ResNet18 (ImageNet) — frozen spatial encoder
-[512-dim Feature Vectors × 16]
-    │
-    ▼  LSTM — temporal sequence modelling
-[Final Hidden State (256-dim)]
-    │
-    ▼  BatchNorm → Dropout(0.5) → FC(5) → Softmax
-[Action Class + Confidence]
+                Input Video
+                     │
+                     ▼
+      OpenCV Frame Extraction (16 Frames)
+                     │
+                     ▼
+      Image Preprocessing & Normalization
+                     │
+                     ▼
+      ResNet18 Feature Extraction
+                     │
+                     ▼
+      LSTM Sequence Learning
+                     │
+                     ▼
+       Fully Connected Layer
+                     │
+                     ▼
+          Softmax Classification
+                     │
+                     ▼
+      Predicted Human Action
 ```
 
-### Why this architecture?
+---
 
-| Component | Reason |
-|---|---|
-| **ResNet18** | Lightweight, efficient, ImageNet-pretrained — captures rich visual features with no training needed |
-| **LSTM** | Understands temporal order — how motion evolves across frames |
-| **Frozen ResNet** | Eliminates 95% of training parameters — trains in minutes on CPU |
-| **Feature Caching** | Extracts ResNet features once — enables sub-second training epochs |
+# 📈 Project Workflow
+
+```
+Dataset
+   ↓
+Video Preprocessing
+   ↓
+Frame Extraction (16 Frames)
+   ↓
+Image Preprocessing
+   ↓
+ResNet18 Feature Extraction
+   ↓
+LSTM Temporal Learning
+   ↓
+Softmax Classification
+   ↓
+Predicted Human Action
+```
 
 ---
 
-## 📦 Dataset
+# 🧠 Model Architecture
 
-**UCF50** — Realistic action recognition dataset from YouTube videos.
-
-**5 selected classes:**
-
-| Class | Videos | Why Selected |
-|---|---|---|
-| WalkingWithDog | 123 | Multi-entity, cyclical motion |
-| PlayingGuitar | 160 | Localized fast hand motion |
-| GolfSwing | 142 | Rapid rotational motion |
-| Biking | 145 | High translational movement |
-| PushUps | 106 | Cyclic vertical body movement |
-
-**Group-aware split (no data leakage):**
-- Train: 446 videos (groups g01–g17)
-- Validation: 120 videos (groups g18–g21)
-- Test: 110 videos (groups g22–g25)
+| Component | Purpose |
+|------------|---------|
+| ResNet18 | Extracts high-level spatial features from each frame |
+| Transfer Learning | Uses ImageNet pretrained weights for better accuracy |
+| Feature Caching | Saves extracted features to reduce training time |
+| LSTM | Learns temporal relationships between frames |
+| Fully Connected Layer | Maps learned features to action classes |
+| Softmax | Produces probability scores for each action |
 
 ---
 
-## 📁 Folder Structure
+# 📦 Dataset
+
+Dataset Used:
+
+**UCF50 Human Action Recognition Dataset**
+
+Selected Classes:
+
+- 🚶 WalkingWithDog
+- 🎸 PlayingGuitar
+- ⛳ GolfSwing
+- 🚴 Biking
+- 💪 PushUps
+
+### Dataset Split
+
+| Split | Groups |
+|--------|---------|
+| Training | g01 – g17 |
+| Validation | g18 – g21 |
+| Testing | g22 – g25 |
+
+Group-aware splitting prevents data leakage and improves model generalization.
+
+---
+
+# 📁 Project Structure
 
 ```
 action-recognition-video-classification/
-├── dataset/
-│   ├── raw/              # Extracted raw .avi videos (5 classes)
-│   ├── processed/        # Extracted JPEG frame sequences
-│   │   ├── train/
-│   │   ├── validation/
-│   │   └── test/
-│   └── features/         # Cached ResNet18 feature tensors (.pt)
-├── src/
-│   ├── config.py         # All hyperparameters and paths
-│   ├── preprocessing.py  # Frame extraction and dataset splitting
-│   ├── extract_features.py  # One-time ResNet18 feature caching
-│   ├── dataset.py        # PyTorch Dataset (frames or cached features)
-│   ├── model.py          # ResNet18 + LSTM model definition
-│   ├── train.py          # Training loop with early stopping & TensorBoard
-│   ├── predict.py        # CLI video inference script
-│   └── utils.py          # Metrics, plots, reports
-├── models/
-│   └── best_model.pth    # Best checkpoint (saved automatically)
-├── outputs/              # Evaluation plots and reports
-├── logs/                 # TensorBoard event files
+│
 ├── app/
-│   └── app.py            # Streamlit web application
+│   └── app.py
+│
+├── dataset/
+│   ├── raw/
+│   ├── processed/
+│   └── features/
+│
+├── logs/
+│
+├── models/
+│   └── best_model.pth
+│
+├── outputs/
+│
+├── src/
+│   ├── config.py
+│   ├── preprocessing.py
+│   ├── extract_features.py
+│   ├── dataset.py
+│   ├── model.py
+│   ├── train.py
+│   ├── predict.py
+│   └── utils.py
+│
 ├── requirements.txt
-├── .gitignore
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ---
 
-## ⚙️ Installation
+# ⚙ Installation
+
+Clone the repository
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/action-recognition-video-classification.git
-cd action-recognition-video-classification
+git clone https://github.com/Nivetha25012006/action-recognition-video-classification.git
+```
 
-# Install all dependencies
+Go into the project
+
+```bash
+cd action-recognition-video-classification
+```
+
+Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
 ---
 
-## 🗄️ Dataset Setup
+# 🗄 Dataset Setup
 
-1. Download **UCF50** from [Kaggle](https://www.kaggle.com/datasets/pevogam/ucf50).
-2. Place the ZIP file at `C:/Users/<you>/Downloads/archive (2).zip` (or update the path in `preprocessing.py`).
-3. Extract and preprocess:
+Download the **UCF50 Dataset**.
+
+Place the downloaded ZIP file in the desired location and update the dataset path inside:
+
+```
+src/preprocessing.py
+```
+
+Run preprocessing
 
 ```bash
-# Extract raw videos and split into train/val/test
 python src/preprocessing.py
+```
 
-# Cache ResNet18 features (run once — huge speed boost)
+Extract ResNet18 Features
+
+```bash
 python src/extract_features.py
 ```
 
 ---
 
-## 🚀 Training
+# 🚀 Train the Model
 
 ```bash
 python src/train.py
 ```
 
-Outputs:
-- `models/best_model.pth` — best checkpoint
-- `outputs/learning_curves.png` — loss/accuracy curves
-- `logs/` — TensorBoard files
+Training generates
 
-Monitor training live:
+- best_model.pth
+- Learning Curves
+- Confusion Matrix
+- TensorBoard Logs
+
+Launch TensorBoard
+
 ```bash
-tensorboard --logdir logs/
+tensorboard --logdir logs
 ```
 
 ---
 
-## 📊 Evaluation Results
+# 🔮 Prediction
+
+Run prediction using
+
+```bash
+python src/predict.py --video path/to/video.avi
+```
+
+Example Output
+
+```
+Predicted Action : GolfSwing
+
+Confidence : 96.42%
+
+Top Predictions
+
+1. GolfSwing
+2. WalkingWithDog
+3. PlayingGuitar
+```
+
+---
+
+# 🌐 Streamlit Application
+
+Launch the application
+
+```bash
+streamlit run app/app.py
+```
+
+### Features
+
+- Upload AVI, MP4 or MOV videos
+- Automatic frame extraction
+- Human action prediction
+- Confidence score
+- Top-3 Predictions
+- Probability distribution chart
+- Extracted frame visualization
+- Professional interactive dashboard
+
+---
+
+# 📊 Model Performance
 
 | Metric | Score |
-|---|---|
-| **Test Accuracy** | **94.55%** |
-| Weighted Precision | 95.58% |
-| Weighted Recall | 94.55% |
-| Weighted F1 Score | 94.61% |
+|---------|--------|
+| Training Accuracy | 99.1% |
+| Validation Accuracy | 95.0% |
+| Test Accuracy | **94.5%** |
 
-| Class | Precision | Recall | F1 |
-|---|---|---|---|
+---
+
+### Class-wise Performance
+
+| Class | Precision | Recall | F1 Score |
+|---------|-----------|---------|-----------|
 | WalkingWithDog | 0.78 | 1.00 | 0.88 |
 | PlayingGuitar | 1.00 | 1.00 | 1.00 |
 | GolfSwing | 1.00 | 0.93 | 0.96 |
@@ -159,108 +303,85 @@ tensorboard --logdir logs/
 
 ---
 
-## 🔮 Prediction
+# ⚡ Optimization Techniques
 
-Single video from CLI:
-```bash
-python src/predict.py --video path/to/video.avi
-```
-
-Output:
-```
-====================================
-    ACTION RECOGNITION RESULTS
-====================================
-Predicted Action: GolfSwing
-Confidence:       96.42%
-NN Inference:     312.4 ms
-Top predictions:
-  1. GolfSwing:        96.42%
-  2. WalkingWithDog:    2.11%
-  3. PlayingGuitar:     0.98%
-====================================
-```
+- Transfer Learning with ResNet18
+- Frozen CNN Backbone
+- Feature Caching
+- Batch Normalization
+- Dropout Regularization
+- Data Augmentation
+- Learning Rate Scheduler
+- Early Stopping
+- Group-aware Dataset Splitting
 
 ---
 
-## 🌐 Streamlit App
+# 📷 Application Features
 
-```bash
-streamlit run app/app.py
-```
+The web application provides
 
-Features:
-- Upload any video file (`.avi`, `.mp4`, `.mov`)
-- Real-time inference with confidence scores
-- Animated probability bars for all classes
-- 16-frame visual sequence grid
-- Built-in evaluation plots viewer
-
----
-
-## 🔧 Accuracy Optimization Techniques
-
-| Technique | Effect |
-|---|---|
-| Transfer Learning (ResNet18) | Strong spatial features from day 1 |
-| Feature Caching | 100× faster training — seconds per epoch |
-| LSTM Temporal Modelling | Captures motion direction and speed |
-| Data Augmentation | Flip, rotate, brightness jitter |
-| LR Scheduler | Reduces LR on plateau to fine-tune |
-| Early Stopping | Prevents overfitting (patience=3) |
-| Dropout (0.5) + BatchNorm | Regularization + training stability |
-| Group-aware Split | Eliminates data leakage |
+- Upload Video
+- Action Prediction
+- Prediction Confidence
+- Top-3 Predictions
+- Probability Distribution
+- Extracted Frames
+- Model Information
+- Training Statistics
+- End-to-End Prediction Pipeline
 
 ---
 
-## 🐙 Git Workflow
+# 🔮 Future Improvements
 
-```bash
-git init
-git add .gitignore README.md requirements.txt
-git commit -m "chore: initial project structure and documentation"
-
-git add src/config.py src/preprocessing.py
-git commit -m "feat: dataset extraction and group-aware splitting"
-
-git add src/extract_features.py dataset.py
-git commit -m "feat: ResNet18 feature caching pipeline and dataset loader"
-
-git add src/model.py
-git commit -m "feat: ResNet18 + LSTM action recognition model"
-
-git add src/train.py src/utils.py
-git commit -m "feat: training pipeline with early stopping and TensorBoard"
-
-git add src/predict.py
-git commit -m "feat: CLI inference with top-3 predictions"
-
-git add app/app.py
-git commit -m "feat: Streamlit web app with glassmorphic UI"
-
-git add outputs/
-git commit -m "results: 94.55% test accuracy — confusion matrix and ROC curves"
-```
+- Support all 50 UCF50 classes
+- Real-time webcam prediction
+- Vision Transformer (ViT) based architecture
+- Multi-person action recognition
+- Cloud deployment using Streamlit Cloud
+- Mobile application support
 
 ---
 
-## 🔭 Future Scope
+# 🏆 Project Highlights
 
-- Fine-tune ResNet18 (unfreeze last 2 residual blocks) for higher accuracy
-- Replace LSTM with Transformer temporal attention
-- Expand to all 50 UCF50 classes
-- Deploy to Streamlit Cloud or Hugging Face Spaces
-- Add real-time webcam inference
+- ✅ End-to-End Human Action Recognition Pipeline
+- ✅ ResNet18 + LSTM Hybrid Architecture
+- ✅ Transfer Learning
+- ✅ Feature Caching
+- ✅ Interactive Streamlit Dashboard
+- ✅ 94.5% Test Accuracy
+- ✅ Fast Video Inference
+- ✅ CPU Compatible
+- ✅ Professional UI
 
 ---
 
-## 📄 License
+# 📄 License
 
-MIT License — free for personal and commercial use.
+This project is licensed under the MIT License.
 
-## 🙏 Acknowledgements
+---
 
-- UCF50 Dataset — University of Central Florida
-- PyTorch Team — torchvision pretrained models
-- Streamlit — rapid ML web app framework
-- Claysys AI Hackathon — project motivation
+# 🙏 Acknowledgements
+
+- UCF50 Dataset
+- PyTorch
+- OpenCV
+- Torchvision
+- Streamlit
+- Claysys AI Hackathon
+
+---
+
+## 👩‍💻 Author
+
+**Nivetha Aravindhan**
+
+B.Tech Artificial Intelligence and Machine Learning
+
+Sri Shakthi Institute of Engineering and Technology
+
+GitHub:
+https://github.com/Nivetha25012006
